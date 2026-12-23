@@ -1,24 +1,32 @@
 <script>
-  import { fade } from 'svelte/transition';
+  import { resolve } from '$app/paths';
   import Typewriter from 'svelte-typewriter';
-  import Button from '$lib/components/Button.svelte';
+  import Button from '#lib/components/Button.svelte';
   import { faGithub, faLinkedin } from '@fortawesome/free-brands-svg-icons';
   import { faFilePen } from '@fortawesome/free-solid-svg-icons';
 
-  export let data;
+  import ProjectCover from '#lib/components/ProjectCover.svelte';
+
+  let { data } = $props();
 </script>
 
 <svelte:head>
   <title>Jesse Visser</title>
 </svelte:head>
 
-<div id="intro" class="grid">
-  <div class="col-12 col-lg-5">
-    <img id="profile" src="/media/images/profile.jpg" alt="That's me!" />
+<div
+  id="intro"
+  class="mb-[2em] [--cursor-width:3px] [--cursor-color:#2196f3] grid w-full grid-cols-12 gap-[1em] place-items-center">
+  <div class="col-span-12 lg:col-span-5">
+    <img
+      id="profile"
+      class="size-[250px] object-cover rounded-[60%_90%_80%_70%/70%_90%_60%_90%]"
+      src="/media/images/profile.jpg"
+      alt="That's me!" />
   </div>
-  <div class="col-12 col-lg-7">
-    <h1>Hey, I'm Jesse</h1>
-    <p>
+  <div class="col-span-12 lg:col-span-7">
+    <h1 class="mt-0 mb-[0.25em] text-[3em]">Hey, I'm Jesse</h1>
+    <p class="mt-[0.25em] mb-[1.5em] max-w-[550px] text-[1.2em]">
       <Typewriter mode="loop" wordInterval={2000}>
         <span data-static>I am a</span>
         <b>Creative Technologist</b>
@@ -30,7 +38,7 @@
         <b>Researcher</b>
       </Typewriter>
     </p>
-    <div id="social-links">
+    <div id="social-links" class="max-lg:text-center">
       <Button
         icon={faLinkedin}
         href="https://linkedin.com/in/jesse-visser-17a006171/"
@@ -41,59 +49,21 @@
       <Button icon={faGithub} href="https://github.com/Jessseee" bgColor="#fcc300" color="#ffffff">
         Github
       </Button>
-      <Button icon={faFilePen} bgColor="#916eff" color="#ffffff" href="/resume">Resume</Button>
+      <Button icon={faFilePen} bgColor="#916eff" color="#ffffff" href={resolve('/resume')}>
+        Resume
+      </Button>
     </div>
   </div>
 </div>
 
-<div id="projects" class="grid">
-  {#each data.projects as project}
+<div id="projects" class="grid w-full grid-cols-12 gap-[1em] place-items-center">
+  {#each data.projects as project (project.slug)}
     {#if !project.meta.hidden}
-      <a href="/{project.slug}" class="col-12 col-md-6 col-xl-4">
-        <img
-          src="/media/images/{project.slug}/cover.png"
-          alt={project.title}
-          width={project.meta.square ? 1080 : 1920}
-          height="1080"
-          in:fade />
+      <a
+        href={resolve('/projects/[slug]', { slug: project.slug.slice('projects/'.length) })}
+        class="group col-span-12 w-full hover:no-underline! md:col-span-6 xl:col-span-4">
+        <ProjectCover {project} />
       </a>
     {/if}
   {/each}
 </div>
-
-<style lang="sass">
-  @use "$lib/styles/variables" as *
-
-  :root
-    --cursor-width: 3px
-    --cursor-color: #2196f3
-
-  #profile
-    width: 250px
-    height: 250px
-    object-fit: cover
-    border-radius: 60% 90% 80% 70% / 70% 90% 60% 90%
-
-  #intro
-    margin-bottom: 2em
-    h1
-      font-size: 3em
-      margin-bottom: 0.25em
-    p
-      font-size: 1.2em
-      margin-top: 0.25em
-      margin-bottom: 1.5em
-      max-width: 550px
-
-  #social-links
-    margin-bottom: 1em
-    @media (max-width: map-get($breakpoints, "lg"))
-      text-align: center
-
-  #projects a
-    img
-      transition: transform 200ms
-    &:hover img
-      transform: scale(1.05)
-
-</style>

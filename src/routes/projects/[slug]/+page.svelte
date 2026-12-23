@@ -1,20 +1,20 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { afterNavigate } from '$app/navigation';
   import { fly } from 'svelte/transition';
-  import slugify from '$lib/scripts/slugify';
   import { faGithub } from '@fortawesome/free-brands-svg-icons';
   import { faGlobe } from '@fortawesome/free-solid-svg-icons';
-  import IconLink from '$lib/components/IconLink.svelte';
+  import IconLink from '#lib/components/IconLink.svelte';
 
-  export let data;
+  import ProjectCover from '#lib/components/ProjectCover.svelte';
 
-  let headings: { text: string; depth: number; id: string }[] = [];
-  onMount(async () => {
-    const elements = Array.from(document.querySelectorAll('h1, h2, h3, h4, h5'));
-    elements.forEach((el) => (el.id = slugify(el.innerHTML)));
-    headings = elements.map((el) => ({
-      text: el.innerHTML,
-      depth: parseInt(el.tagName.substring(1)),
+  let { data } = $props();
+
+  let article: HTMLDivElement;
+  let headings = $state<{ text: string; depth: number; id: string }[]>([]);
+  afterNavigate(() => {
+    headings = Array.from(article.querySelectorAll('h1, h2, h3, h4, h5'), (el) => ({
+      text: el.textContent ?? '',
+      depth: Number(el.tagName[1]),
       id: el.id,
     }));
   });
@@ -24,10 +24,10 @@
   <title>Jesse Visser | {data.meta.title}</title>
 </svelte:head>
 
-<img class="header" src="/media/images/{data.slug}/cover.png" alt={data.meta.title} height="300" />
+<ProjectCover project={data} banner />
 
 {#if data.meta.url}
-  <div class="repo-link">
+  <div class="mt-3 text-right leading-loose">
     Check out <b>{data.meta.title}</b> on
     {#if data.meta.url.hostname === 'github.com'}
       <IconLink icon={faGithub} bgColor="#fcc300" color="#ffffff" href={data.meta.url.href}>
@@ -42,50 +42,22 @@
 {/if}
 
 {#if headings.length > 0}
-  <ul class="index" in:fly={{ y: headings.length * 10, duration: 500 }}>
-    {#each headings as heading}
-      <li class="indent-{heading.depth}"><a href="#{heading.id}">{heading.text}</a></li>
-    {/each}
-  </ul>
+  <nav
+    aria-label="Table of contents"
+    class="pt-[1.5em] xl:fixed xl:bottom-[2em] xl:left-[1em] xl:max-h-[calc(100dvh-7em)] xl:w-[calc(50vw-325px-3em)] xl:overflow-y-auto"
+    in:fly={{ y: headings.length * 10, duration: 500 }}>
+    <ul class="m-0 list-none p-0 leading-[1.5em]">
+      {#each headings as heading (heading.id)}
+        <li style:padding-left={`${Math.max(0, heading.depth - 2)}em`}>
+          <a href="#{heading.id}" class:font-semibold={heading.depth === 2}>{heading.text}</a>
+        </li>
+      {/each}
+    </ul>
+  </nav>
 {/if}
 
-<div class="content">
-  <svelte:component this={data.content} />
+<div
+  bind:this={article}
+  class="mx-auto mb-[2em] max-w-[650px] text-justify [&_:is(h2,h3)]:scroll-mt-[4em] [&_blockquote]:ml-[1em] [&_blockquote]:border-l-[5px] [&_blockquote]:[border-left-style:solid] [&_blockquote]:border-link [&_blockquote]:pl-[1em] [&_blockquote]:italic">
+  <data.content />
 </div>
-
-<style lang="sass">
-  @use "$lib/styles/variables.sass" as *
-
-  .header
-    height: 20vh
-    min-height: 300px
-    object-fit: cover
-    transition: height 200ms
-
-  .repo-link
-    margin-top: 10px
-    float: right
-
-  .content
-    text-align: justify
-    max-width: 650px
-    margin-left: auto
-    margin-right: auto
-    margin-bottom: 2em
-
-  .index
-    padding-top: 1.5em
-    margin-left: -4.5em
-    list-style: none
-    line-height: 1.5em
-    @include break("lg")
-      margin-bottom: 2em
-      margin-left: -3.5em
-      position: fixed
-      left: 0
-      bottom: 0
-
-  @for $i from 1 through 5
-    .indent-#{$i}
-      text-indent: #{$i}em
-</style>

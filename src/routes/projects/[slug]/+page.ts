@@ -1,31 +1,16 @@
-import type { PageLoad } from "./$types";
+import { error } from '@sveltejs/kit';
+import { projects } from '#lib/projects/index.ts';
+import type { PageLoad } from './$types';
 
-interface Metadata {
-  title: string;
-  url: string | null;
-  hidden: string | null;
-  square: string | null;
-}
-
-interface Markdown {
-  metadata: Metadata;
-  default: string;
-}
+export const entries = () => projects.map(({ slug }) => ({ slug }));
 
 export const load = (async ({ params }) => {
-  const slug = `projects/${params.slug}`;
-  const project: Markdown = await import(`../${params.slug}.md`);
-  const meta = {
-    title: project.metadata.title,
-    url: project.metadata.url ? new URL(project.metadata.url) : null,
-    hidden: project.metadata.hidden == "true",
-    square: project.metadata.square == "true ",
-  };
-  const content = project.default;
-
+  const project = projects.find(({ slug }) => slug === params.slug);
+  if (!project) error(404, 'Project not found');
+  const { metadata, default: content } = await project.load();
   return {
-    slug,
-    meta,
+    slug: `projects/${project.slug}`,
+    meta: { ...metadata, url: metadata.url ? new URL(metadata.url) : null },
     content,
   };
 }) satisfies PageLoad;

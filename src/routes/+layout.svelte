@@ -1,24 +1,11 @@
 <script>
-  import Navbar from '$lib/components/Navbar.svelte';
-  import '$lib/styles/global.sass';
+  import Navbar from '#lib/components/Navbar.svelte';
+  import '#lib/styles/global.css';
+  let { children } = $props();
 </script>
 
 <Navbar />
 
-<main>
-  <slot />
+<main class="mx-auto w-[90%] transition-[width] duration-500 sm:w-[60%] md:w-[70%]">
+  {@render children()}
 </main>
-
-<style lang="sass">
-  @use "$lib/styles/variables.sass" as *
-
-  main
-    width: 90%
-    margin-left: auto
-    margin-right: auto
-    transition: width 500ms
-    @include break("sm")
-      width: 60%
-    @include break("md")
-      width: 70%
-</style>

@@ -1,25 +1,12 @@
 <script>
   import Fa from 'svelte-fa';
 
-  export let icon;
-  export let href;
-  export let bgColor = 'transparent';
-  export let color = 'inherit';
+  let { icon, href, bgColor = 'transparent', color = 'inherit', children } = $props();
 </script>
 
-<span class="icon-link" style="--color:{color}; --bg-color:{bgColor}">
-  <a {href}>
+<span class="rounded-[0.5em] px-[0.75em] py-[0.2em]" style:background-color={bgColor}>
+  <a {href} class="whitespace-nowrap" style:color>
     <Fa {icon} fw />
-    <slot />
+    {@render children()}
   </a>
 </span>
-
-<style lang="sass">
-	span
-		background-color: var(--bg-color)
-		padding: 0.2em 0.75em
-		border-radius: 0.5em
-		a
-			white-space: nowrap
-			color: var(--color)
-</style>

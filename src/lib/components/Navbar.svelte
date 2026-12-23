@@ -1,14 +1,15 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import Fa from 'svelte-fa';
-  import { getCookie, setCookie } from '$lib/scripts/cookies';
+  import { getCookie, setCookie } from '#lib/scripts/cookies.ts';
   import { fade } from 'svelte/transition';
   import { faCloudMoon, faCloudSun } from '@fortawesome/free-solid-svg-icons';
   import { onMount } from 'svelte';
 
-  let theme: string;
+  let theme = $state('light');
 
   onMount(() => {
-    theme = getCookie('theme');
+    theme = getCookie('theme') || 'light';
     if (theme === 'dark') window.document.body.classList.add('dark');
   });
 
@@ -24,12 +25,24 @@
   }
 </script>
 
-<nav>
-  <a href="/" id="logo">
-    <img src="/media/images/logo.png" alt="website logo" aria-hidden="true" />
+<nav
+  class="sticky top-0 z-[1] h-[3.5em] bg-paper transition-[margin-bottom] duration-200 dark:bg-night sm:-mb-[1em] sm:bg-transparent dark:sm:bg-transparent">
+  <a
+    href={resolve('/')}
+    id="logo"
+    class="ml-[1em] inline-block w-[4em] transition-transform duration-200 hover:scale-110">
+    <img
+      class="w-full h-auto rounded-[1em] indent-[1em] text-[0.8em]"
+      src="/media/images/logo.png"
+      alt="website logo"
+      aria-hidden="true" />
   </a>
 
-  <button id="theme-toggle" on:click={toggleTheme}>
+  <button
+    id="theme-toggle"
+    aria-label="Toggle dark mode"
+    class="float-right m-[1.5em] cursor-pointer border-none bg-transparent dark:text-white transition-transform duration-200 hover:scale-110"
+    onclick={toggleTheme}>
     {#if theme === 'dark'}
       <span in:fade>
         <Fa icon={faCloudSun} size="1.5x" />
@@ -41,44 +54,3 @@
     {/if}
   </button>
 </nav>
-
-<style lang="sass">
-  @use "$lib/styles/variables.sass" as *
-
-  nav
-    z-index: 1
-    top: 0
-    position: sticky
-    background-color: $bg-light
-    transition: margin-bottom 200ms
-    height: 3.5em
-    @include break("sm")
-      margin-bottom: -1em
-      background-color: transparent
-
-  #logo
-    margin-left: 1em
-    display: inline-block
-    width: 4em
-    transition: transform 200ms
-    &:hover
-      transform: scale(1.1)
-
-  #theme-toggle
-    background-color: transparent
-    border: none
-    margin: 1.5em
-    float: right
-    transition: transform 200ms
-    &:hover
-      cursor: pointer
-      transform: scale(1.1)
-
-  :global(body.dark)
-    #theme-toggle
-      color: #ffffff
-    nav
-      background-color: $bg-dark
-      @include break("sm")
-        background-color: transparent
-</style>

@@ -2,3 +2,11 @@
 .github
 .idea
 static
+
+pnpm-lock.yaml
+
+# Markdown formatting rewrites Tailwind selectors in Markdown layouts.
+src/lib/projects/*.md
+
+public/
+.cloudflare/

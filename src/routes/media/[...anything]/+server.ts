@@ -1,9 +1,13 @@
-export const GET = (async ({ platform, url }) => {
-  const path = url.pathname.replace("/media/", "")
-  console.log(await platform.env.MEDIA.list())
-  const file = await platform.env.MEDIA.get(path)
-  if (!file) {return new Response(null, { status: 404 })}
-  return new Response(file.body, {
-    headers: { "Content-Type": file.httpMetadata.contentType },
-  })
-});
+import type { RequestHandler } from './$types';
+import { env } from 'cloudflare:workers';
+
+export const GET: RequestHandler = async ({ url }) => {
+  const path = url.pathname.replace('/media/', '');
+  const file = await env.MEDIA.get(path);
+  if (!file) {
+    return new Response(null, { status: 404 });
+  }
+  return new Response(file.body as unknown as ReadableStream<Uint8Array>, {
+    headers: { 'Content-Type': file.httpMetadata?.contentType ?? 'application/octet-stream' },
+  });
+};

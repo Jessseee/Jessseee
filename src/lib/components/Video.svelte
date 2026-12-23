@@ -17,54 +17,32 @@
     }
   }
 
-  let videoError = false;
+  let videoError = $state(false);
   function disableVideo() {
     videoError = true;
   }
 
-  export let src;
-  export let alt;
+  let { src, alt }: { src: string; alt: string } = $props();
 </script>
 
-<div class="video-container" in:fade>
+<span class="relative block" in:fade>
   <button
     aria-label={alt}
-    on:click={toggleVideoPlaying}
-    class="video-overlay {videoError ? 'disabled' : ''}">
+    onclick={toggleVideoPlaying}
+    class="absolute inset-0 z-[1] flex size-full items-center justify-center border-none bg-transparent text-white transition-transform duration-200 {videoError
+      ? ''
+      : 'cursor-pointer hover:scale-110'}">
     <span bind:this={button} aria-hidden="true" class="text-center">
       <Fa class="play-button" icon={videoError ? faVideoSlash : faPlayCircle} size="4x" />
       {#if videoError}
-        <p>{'Sorry, this video seems to be unavailable'}</p>
+        <span class="block">Sorry, this video seems to be unavailable</span>
       {/if}
     </span>
   </button>
-  <!-- svelte-ignore a11y-media-has-caption -->
-  <video loop bind:this={video}>
-    <source {src} type="video/mp4" on:error={disableVideo} />
+  <video
+    class="w-full h-auto rounded-[1em] indent-[1em] text-[0.8em] bg-black"
+    loop
+    bind:this={video}>
+    <source {src} type="video/mp4" onerror={disableVideo} />
   </video>
-</div>
-
-<style lang="sass">
-  .video-container
-    position: relative
-    background-color: var(--bs-dark)
-    color: var(--bs-light)
-
-    .video-overlay
-      width: 100%
-      height: 100%
-      display: flex
-      align-items: center
-      justify-content: center
-      position: absolute
-      z-index: 1
-      color: #ffffff
-      background-color: transparent
-      border: none
-      transition: transform 200ms
-      &:not(.disabled):hover
-        cursor: pointer
-        transform: scale(1.1)
-      p
-        margin-bottom: -1em
-</style>
+</span>

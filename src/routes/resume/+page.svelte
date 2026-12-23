@@ -10,10 +10,9 @@
 <div id="about" class="mx-auto max-w-[650px] text-center">
   <h2 class="mt-0">About Me</h2>
   <p>
-    I’m Jesse Visser, a software engineer and creative technologist based in Enschede. At Ecomoni, I
-    build tools that help ecologists monitor biodiversity. I also love tinkering with new ways for
-    people to interact with technology, from searching archives by asking questions to designing
-    sounds for robots.
+    I’m Jesse Visser, a software engineer and creative technologist based in Enschede. I love
+    tinkering with new ways for people to interact with technology, from searching archives by
+    asking questions to designing sounds for robots.
   </p>
   <a href="https://www.linkedin.com/in/jesse-visser/">Connect with me on LinkedIn</a>
 </div>
@@ -27,8 +26,7 @@
     company="Ecomoni"
     link="https://ecomoni.nl"
     duration="Sep 2022 – Present"
-    description="I develop software for Nestmoni, a connected nest box camera, and the cloud infrastructure behind it. The system uses computer vision to identify the prey birds bring to their young."
-    tags={['Python', 'AWS', 'AI']} />
+    description="I work with ecologists on biodiversity monitoring." />
   <Experience
     class="col-span-12 md:col-span-6"
     logo="/media/images/logos/nationaal_archief.png"

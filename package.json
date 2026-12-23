@@ -11,7 +11,7 @@
     "lint": "prettier --check . && eslint .",
     "format": "prettier --write .",
     "sync-media": "rclone sync ./static/media r2:portfolio",
-    "deploy": "pnpm build && cf deploy"
+    "deploy": "pnpm build && cf deploy --prebuilt"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",

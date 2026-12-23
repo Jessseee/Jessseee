@@ -4,55 +4,85 @@ icon: /media/images/projects/programming/icon.svg
 background: /media/images/projects/programming/code.jpg
 ---
 
+<script>
+  import RepositoryHeading from '../components/RepositoryHeading.svelte';
+</script>
+
 ## Introduction
 
-When I want to learn a new programming language in my free time, I like to pick something I can build with it. For Rust, I wanted to get an old game running. That gave me a fairly good idea of what to work on next whenever I sat down to write some code.
+I find it easier to learn a programming language when I have something in mind that I’d like to make. When I started learning Rust, that was getting a game to run. Other projects started much closer to home, with a page in my Pokémon card binder or a bank statement I was tired of editing by hand.
 
-Sometimes it works the other way round. I’ll have an idea for a game or get tired of editing the same CSV file by hand, and only find out what I need to learn once I’ve started.
+<RepositoryHeading title="A CHIP-8 interpreter in Rust" repo="chip-8" />
 
-## A CHIP-8 interpreter in Rust
+I wanted to get more comfortable with Rust, and writing a CHIP-8 interpreter gave me a way to see my progress on screen. CHIP-8 is a small programming language originally used to write games. It has few enough instructions that I could work through them one at a time.
 
-I picked [CHIP-8](https://github.com/Jessseee/chip-8) because it has a small instruction set. I could work through it one instruction at a time, figuring out how to read a couple of bytes from memory in Rust, work out what they meant and update the display.
+The interpreter reads two bytes from memory and works out which instruction the game wants it to execute. For a drawing instruction, for instance, it needs to find the sprite in memory, read its coordinates and flip the corresponding pixels on the display. Drawing the same sprite twice in the same place makes it disappear again.
+
+<figure class="mx-0">
+  <div class="overflow-hidden rounded-[0.8em] border-2 border-solid border-black">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="/projects/programming/dino-run.png" />
+      <img
+        class="block w-full h-auto grayscale contrast-[500%] invert [image-rendering:pixelated]"
+        src="/media/images/projects/programming/dino-run.gif"
+        alt="A pixel dinosaur jumping over an obstacle in Dino Run on CHIP-8"
+        width="128"
+        height="64"
+      />
+    </picture>
+  </div>
+  <figcaption class="mt-2 text-center text-sm italic">
+    Dino Run by Andrezinrc. Gameplay from the <a href="https://github.com/JohnEarnest/chip8Archive/blob/HEAD/src/dinorun/screenshot.gif">CHIP-8 Archive</a>.
+  </figcaption>
+</figure>
 
 ### Platform quirks and tests
 
-One thing I hadn’t accounted for was that two games could expect the same instruction to do different things. My interpreter supports the original CHIP-8, SUPER-CHIP and XO-CHIP, each with its own quirks.
+One thing I hadn’t accounted for was that two games could expect the same instruction to do different things. What happens when you draw a sprite that extends past the right edge of the screen? Some games expect the rest of the sprite to appear on the left. Others expect it to be cut off.
 
-I used the [CHIP-8 database](https://github.com/chip-8/chip-8-database/) to look up which behaviour a game expects. I also automated the quirks test from [Tim Franssen’s test suite](https://github.com/Timendus/chip8-test-suite) so I could check whether a fix for one platform broke another.
+My interpreter supports CHIP-8, SUPER-CHIP and XO-CHIP. I used the [CHIP-8 database](https://github.com/chip-8/chip-8-database/) to look up which behaviour a game expects. To check that a change for one platform didn’t break another, I [automated the quirks test](https://github.com/Jessseee/chip-8/blob/HEAD/tests/quirks.rs) from [Tim Franssen’s test suite](https://github.com/Timendus/chip8-test-suite). The test program displays its results on screen, so my Rust tests can compare the pixels it draws with the expected output.
 
-## PkmnGuessr
+<RepositoryHeading title="PkmnGuessr" repo="pkmnguessr" />
 
-I also like using my hobbies as an excuse to try something out. I’m quite fond of Pokémon, so I built a guessing game inspired by [Squirdle](https://squirdle.fireblend.com/).
+I liked the idea behind [Squirdle](https://squirdle.fireblend.com/), a game where you try to identify a mystery Pokémon, but I found the interface awkward to use, especially on my phone. I built [PkmnGuessr](https://pkmnguessr.jessseee.com/) to try out my own layout and make it easier to search for Pokémon using the clues I’d already collected.
 
-In [PkmnGuessr](https://pkmnguessr.jessseee.com/), each guess tells you how your pick compares to a mystery Pokémon in terms of generation, types, height, weight and shape. I built [the game](https://github.com/Jessseee/pkmnguessr) with SvelteKit, using data and sprites from [PokéAPI](https://pokeapi.co/).
+You can play the daily puzzle or start a new round in free play. Each guess adds a row to the board so you can compare generation, types, height, weight and body shape across guesses.
+
+I built the game with SvelteKit and used [PokéAPI](https://pokeapi.co/) for the data and sprites. I compile the data ahead of time so the game can look up those details without making a request to PokéAPI for every guess.
 
 ![PkmnGuessr clues for three guesses ending with the correct answer, Tapu Koko](/media/images/projects/pokemon/guessr-round.png)
 
 ### Search filters
 
-Say I’ve figured out that I’m looking for a Water Pokémon introduced after the first generation. I know quite a bit about it at this point, but I still might not have a name to type into the search box.
+In the round above, my second guess was Primarina. The green squares tell me I’ve got the generation and height right. I also know the mystery Pokémon’s second type is Fairy and that it weighs less than Primarina. At that point I know quite a bit about the Pokémon, even if I can’t think of its name.
 
-That gave me a reason to write a small query parser. Type `type=water gen>1` and it picks out the two filters. Anything left over is part of the name, so I can narrow down the list as I think of possible answers.
+I wrote a small query parser so I could use those clues directly in the search box. Typing `gen=7 type2=fairy weight<44` gives me a shortlist. If a name starts to come to mind, I can add a few letters to the same query. The parser picks out the filters and uses the remaining text to search by name.
 
-## PkmnSlicer
+<RepositoryHeading title="PkmnSlicer" repo="pkmnslicer" />
 
-Collecting Pokémon cards gave me a very different programming problem. I’d seen [Michi’s binder artwork](https://www.instagram.com/peeplop/) and [faithlovesfish’s Binder Slicer](https://faithlovesfish.com/binder-slicer/) and wanted to spread a single illustration across a page of card pockets.
+I collect Pokémon cards, and I liked the way [Michi](https://www.instagram.com/peeplop/) used illustrations to tie a whole binder page together. I tried [faithlovesfish’s Binder Slicer](https://faithlovesfish.com/binder-slicer/) to make my own inserts, but I could only upload one image at a time. The PDFs also left a lot of space on the page where I could have fitted more inserts.
 
-It sounds like a matter of cutting an image into nine equal pieces. Then there’s the strip of plastic between each pair of pockets. If you follow the shoreline across the page below, you can see where those gaps matter.
+I built [PkmnSlicer](https://pkmnslicer.jessseee.com/) so I could prepare several binder pages in one go. I can load multiple illustrations, choose which pockets to leave free for cards on each page and print everything in a single PDF.
+
+In the example below, I’ve left the centre pocket free for a card. The eight inserts around it have to line up to form a single scene. You can see the problem with simply dividing the image into nine equal pieces if you follow the shoreline across the page. Every strip of plastic between two pockets pushes the next piece a little further away.
 
 ![PkmnSlicer showing Piplup artwork across a three-by-three binder grid with an empty centre pocket and a print preview](/media/images/projects/pokemon/slicer-preview.png)
 
 ### Local PDF generation
 
-With [PkmnSlicer](https://pkmnslicer.jessseee.com/), I had to work out how to get from pixels on a screen to a piece of paper that fits in a binder. When aligning the artwork, [the editor](https://github.com/Jessseee/pkmnslicer) accounts for the seams between pockets as it calculates where to crop each insert.
+I had to account for two different kinds of spacing. In the binder, the plastic seams hide part of the picture. When you turn on alignment, the editor skips over those strips of artwork as it crops each insert. That keeps the shoreline in the right place on either side of a seam.
 
-You can position the artwork, leave a pocket empty for a card and preview the result before exporting a PDF with cutting guides. The browser does all the image processing and generates the PDF, so the artwork stays on your device.
+On paper, the gaps are there to give you room to cut. To make better use of each sheet, I wrote a layout algorithm that groups the inserts from all the illustrations together. It places double-width inserts first, then fills the space left in each row with single inserts. That way, a spare spot on the first sheet can hold a piece from the next illustration.
 
-## Removing objects by name
+You can preview the sheets before exporting a PDF with cutting guides. The browser handles the cropping and generates the PDF, so the artwork stays on your device.
 
-For another image processing project, I wanted to see how much of the editing I could leave to a computer. Could I remove the parked vehicles from a street in Paris just by naming them?
+<RepositoryHeading title="Removing objects by name" repo="semantic-object-removal" />
 
-I wrote a [Python package](https://github.com/Jessseee/semantic-object-removal) that takes an image and a list of labels. For this photo I used `car`, `minibike` and `van`.
+For an advanced machine learning course, I built a tool to remove objects from photos by name. I took inspiration from [Inpaint Anything](https://github.com/geekyutao/Inpaint-Anything) and wanted to see how far I could get without having to mark the objects by hand.
+
+In the Paris street scene below, the cars nearest the camera take up far more of the picture than the ones further down the road. I wanted the label `car` to pick out all of them.
+
+I wrote a Python package called `semremover` that takes a photo and a list of labels. For this example I added `minibike` and `van` to remove the other parked vehicles as well.
 
 :::grid
 ![Original photograph of a Paris street lined with parked vehicles](/media/images/projects/programming/paris.jpg)
@@ -62,18 +92,22 @@ I wrote a [Python package](https://github.com/Jessseee/semantic-object-removal) 
 
 ### Segmentation and inpainting
 
-The part I wanted to figure out was how to get two existing models to work together. I used MaskFormer to find the pixels that matched any of the labels and combined them into a single mask. That mask told LaMa exactly where to fill in the gaps using the surrounding pavement, buildings and road.
+I split the job between two models. MaskFormer assigns a label to each pixel in the photo, a process called semantic segmentation. My code combines all the pixels labelled as cars, minibikes or vans into a single black-and-white image called a mask.
 
-I added a directory option to the [command-line tool](https://github.com/Jessseee/semantic-object-removal#usage) so I could try the same labels on a whole folder of photos in one go.
+The mask tells the second model, LaMa, where to paint. LaMa uses the surrounding image to fill those areas in, a technique called inpainting. The stretch of pavement that appears behind the cars is a prediction of what might be there.
 
-## Importing bank statements
+Once I could describe an edit with a list of labels, I could reuse it across photos. The [command-line tool](https://github.com/Jessseee/semantic-object-removal#usage) accepts a directory as well as a single file, so I can apply the same edit to a whole folder in one go.
 
-The CSV file I kept editing was my bank statement. ING put the amount in one column and whether the money went in or out in another. [Actual Budget](https://actualbudget.org/) expected a minus sign on outgoing payments.
+<RepositoryHeading title="Importing bank statements" repo="actual-importer" />
 
-I wrote [Actual Importer](https://github.com/Jessseee/actual-importer), a small web app that converted the amounts for me. That saved me the manual edits, but I still had to run every statement through my own app before importing it into Actual.
+Every time I imported my ING bank statements into [Actual Budget](https://actualbudget.org/), I had to edit the CSV first. Take a €20 payment and a €20 refund, for example. Both would show up as positive amounts in the same column. ING used a separate column to tell me which way the money went. Actual expected the payment to have a minus sign.
+
+I built Actual Importer, a small web app that read both columns, applied the correct sign and imported the transactions into my Actual server. It saved me the manual edits, but I still had to keep a separate app running just to import a file.
 
 ### Contributing to Actual
 
-By then I knew how to handle ING’s format. What I still had to learn was how someone else’s importer worked and where my change would fit.
+I found [another report of the same problem](https://github.com/actualbudget/actual/issues/805) and decided to tackle it in Actual’s own CSV importer. The interesting part was making the change useful to people whose banks used different column names or different words for outgoing payments.
 
-I added an option to choose which column tells Actual whether the money went in or out. The maintainers [merged my contribution](https://github.com/actualbudget/actual/pull/1788) in November 2023. I could finally import my statements straight into Actual and stop using the app I’d built.
+I added an *In/Out* option to the import screen. You choose the column that records the direction of the transaction and enter the value your bank uses for money going out. Actual then knows which amounts to make negative.
+
+The maintainers [merged my contribution](https://github.com/actualbudget/actual/pull/1788) in November 2023. I could finally import my statements straight into Actual and retire my own importer.
